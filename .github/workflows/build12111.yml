@@ -1,26 +1,39 @@
-name: build12111
-on: [push, workflow_dispatch]
+
+name: Build Aizen Client
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 21
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: 9.2.0
-      - run: unzip -oq AizenClient_1_21_11_visuals.zip -d project
-      - name: Build
-        shell: bash
-        run: gradle build 2>&1 | tee build.log
-        working-directory: project
-      - if: always()
+          java-version: '21'
+          cache: gradle
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build Aizen Client
+        run: gradle --no-daemon clean build
+
+      - name: Upload build JARs
         uses: actions/upload-artifact@v4
         with:
-          name: result12111
-          path: |
-            project/build.log
-            project/build/libs/*.jar
+          name: AizenClient-Minecraft-1.21.11
+          path: build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 14
