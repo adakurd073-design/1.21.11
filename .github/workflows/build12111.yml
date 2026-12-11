@@ -12,17 +12,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 9.2.0
-      - run: unzip -oq AizenClient_1_21_11*.zip -d project
-      - name: Apply visuals patch
-        run: |
-          unzip -oq aizenclient-visuals-src.zip -d patch
-          SRC=$(find project -name ClientTweaksClient.java | head -n1)
-          test -n "$SRC" || { echo "ClientTweaksClient.java not found"; exit 1; }
-          DEST=$(dirname "$SRC")
-          for f in AizenVisuals Config ClientTweaksClient AizenMenuScreen; do
-            cp "patch/com/clienttweaks/$f.java" "$DEST/$f.java"
-          done
-      - run: gradle build > build.log 2>&1
+      - run: unzip -oq AizenClient_1_21_11_visuals.zip -d project
+      - name: Build
+        shell: bash
+        run: gradle build 2>&1 | tee build.log
         working-directory: project
       - if: always()
         uses: actions/upload-artifact@v4
